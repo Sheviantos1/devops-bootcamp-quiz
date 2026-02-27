@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Bootcamp — Quiz Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: linear-gradient(135deg, #0a0f1a 0%, #111827 50%, #0a0f1a 100%); color: #e8edf3; min-height: 100vh; }
+  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 24px; }
+  .btn { padding: 12px 24px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn-primary { background: #2E75B6; color: #fff; }
+  .btn-success { background: #27AE60; color: #fff; }
+  .btn-danger { background: #E74C3C; color: #fff; }
+  .btn-ghost { background: transparent; color: #e8edf3; border: 1px solid rgba(255,255,255,0.12); }
+  .btn-sm { padding: 6px 16px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  .input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(91,155,213,0.3); border-radius: 12px; padding: 14px 20px; color: #e8edf3; font-size: 16px; outline: none; font-family: inherit; }
+  .input:focus { border-color: #5b9bd5; }
+  .input-sm { padding: 10px 14px; font-size: 14px; border-radius: 8px; }
+  .flex { display: flex; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .grid { display: grid; gap: 10px; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-24 { margin-bottom: 24px; }
+  .mb-32 { margin-bottom: 32px; }
+  .mt-24 { margin-top: 24px; }
+  .error-msg { color: #E74C3C; font-size: 13px; margin-top: 12px; padding: 8px 12px; background: rgba(231,76,60,0.1); border-radius: 8px; }
+  .badge { padding: 3px 10px; border-radius: 16px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .badge-pass { background: rgba(39,174,96,0.15); color: #27AE60; }
+  .badge-fail { background: rgba(231,76,60,0.15); color: #E74C3C; }
+  .progress-bar { display: flex; gap: 3px; }
+  .progress-dot { flex: 1; height: 5px; border-radius: 3px; cursor: pointer; transition: all 0.2s; }
+  .option-btn { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; cursor: pointer; text-align: left; border: 2px solid rgba(255,255,255,0.05); color: #e8edf3; transition: all 0.15s; background: rgba(255,255,255,0.02); width: 100%; font-family: inherit; font-size: 14px; line-height: 1.3; }
+  .option-btn.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .option-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; background: rgba(255,255,255,0.05); color: #8899aa; }
+  .option-btn.selected .option-circle { background: var(--accent); color: #fff; }
+  .week-btn { text-align: left; cursor: pointer; transition: all 0.2s; position: relative; }
+  .week-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(91,155,213,0.06); }
+  .week-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .admin-week-btn { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+  .member-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-radius: 10px; margin-bottom: 6px; }
+  .stat-card { text-align: center; padding: 16px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px; }
+    .quiz-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .stat-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN SCREEN ═══════ -->
+<div id="screen-login" class="screen active">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+    <div class="card" style="width:420px;text-align:center">
+      <div style="font-size:48px;margin-bottom:16px">🚀</div>
+      <h1 style="font-size:28px;font-weight:800;background:linear-gradient(135deg,#5b9bd5,#7ec8e3);-webkit-background-clip:text;-webkit-text-fill-color:transparent">DevOps Bootcamp</h1>
+      <p style="color:#667788;font-size:14px;margin:8px 0 32px">180-Day Weekly Quiz Platform</p>
+      <input id="login-name" class="input mb-16" placeholder="Enter your username..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn btn-primary btn-block mb-24" onclick="doLogin()">Enter Bootcamp →</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:20px">
+        <p style="color:#556677;font-size:12px;margin-bottom:8px">Admin Access</p>
+        <input id="admin-pw" class="input input-sm mb-8" type="password" placeholder="Admin password..." onkeydown="if(event.key==='Enter')doAdminLogin()">
+        <button class="btn btn-block" style="background:#1B3A5C;color:#fff;font-size:13px" onclick="doAdminLogin()">Admin Panel</button>
+      </div>
+      <div id="login-error" class="error-msg" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ HOME SCREEN ═══════ -->
+<div id="screen-home" class="screen">
+  <div class="container">
+    <div class="flex-between mb-8">
+      <div>
+        <div style="font-size:13px;color:#5b9bd5;font-weight:700;letter-spacing:4px">180-DAY BOOTCAMP</div>
+        <h1 style="font-size:32px;font-weight:800;margin-top:4px">Weekly Quizzes</h1>
+      </div>
+      <div class="text-right">
+        <div style="font-size:14px;color:#8899aa">Welcome, <strong id="home-username" style="color:#5b9bd5"></strong></div>
+        <button onclick="doLogout()" style="background:none;border:none;color:#556677;cursor:pointer;font-size:12px;margin-top:4px">Sign out</button>
+      </div>
+    </div>
+    <div id="stats-bar" class="grid stat-grid mb-32" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div id="quiz-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════ QUIZ SCREEN ═══════ -->
+<div id="screen-quiz" class="screen">
+  <div class="container" style="max-width:680px">
+    <div class="flex-between mb-24">
+      <button class="btn btn-ghost btn-sm" onclick="exitQuiz()">← Exit</button>
+      <div id="quiz-timer" style="font-size:14px;font-weight:700;color:#5b9bd5;padding:5px 14px;background:rgba(255,255,255,0.05);border-radius:16px"></div>
+    </div>
+    <div id="quiz-header" class="mb-16"></div>
+    <div id="quiz-progress" class="progress-bar mb-24"></div>
+    <div id="quiz-question" class="card mb-16"></div>
+    <div id="quiz-options" class="grid mb-24"></div>
+    <div id="quiz-nav" class="flex-between"></div>
+  </div>
+</div>
+
+<!-- ═══════ RESULTS SCREEN ═══════ -->
+<div id="screen-results" class="screen">
+  <div class="container" style="max-width:600px">
+    <div id="results-content" class="text-center"></div>
+  </div>
+</div>
+
+<!-- ═══════ ADMIN SCREEN ═══════ -->
+<div id="screen-admin" class="screen">
+  <div class="container">
+    <div class="flex-between mb-32">
+      <h1 style="font-size:28px;font-weight:800">⚙️ Admin Panel</h1>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('login')">Logout</button>
+    </div>
+    <div id="admin-weeks" class="card mb-24"></div>
+    <div id="admin-members" class="card mb-24"></div>
+    <div id="admin-leaderboard" class="card"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════════
+const ADMIN_PW = "devops2026admin"; // CHANGE THIS!
+
+// ═══════════════════════════════════════════════════════════════════
+// QUIZ DATA
+// ═══════════════════════════════════════════════════════════════════
+const Q = [
+{w:1,t:"Linux Fundamentals",q:[
+{q:"Which command displays the current working directory?",o:["ls","pwd","cd","whoami"],a:1},
+{q:"What does 'chmod 755 script.sh' do?",o:["Makes it read-only","Owner: rwx, Group/Others: r-x","Removes all permissions","Owner: rw, Others: none"],a:1},
+{q:"Which command adds a new user?",o:["adduser / useradd","newuser","mkuser","createuser"],a:0},
+{q:"What does 'grep' do?",o:["Lists files","Searches text patterns","Moves files","Compresses files"],a:1},
+{q:"Ubuntu/Debian package manager?",o:["yum","dnf","apt","pacman"],a:2},
+{q:"What does 'kill -9 PID' do?",o:["Pauses process","SIGKILL — forcefully terminates","Restarts process","Lists details"],a:1},
+{q:"Which file has user account info?",o:["/etc/shadow","/etc/passwd","/etc/users","/etc/accounts"],a:1},
+{q:"What does '#!/bin/bash' mean?",o:["A comment","Shebang — sets interpreter","A variable","Error handler"],a:1},
+{q:"'rm -rf /' is safe to run.",o:["True","False"],a:1},
+{q:"What does the pipe '|' do?",o:["Redirects to file","Passes output as input to next command","Runs parallel","Creates symlink"],a:1}
+]},
+{w:2,t:"Advanced Linux & Networking",q:[
+{q:"Show active network connections?",o:["netstat / ss","ifconfig","ping","traceroute"],a:0},
+{q:"Default SSH port?",o:["80","443","22","3306"],a:2},
+{q:"What does DNS do?",o:["Encrypts traffic","Translates domains to IPs","Manages firewalls","Monitors bandwidth"],a:1},
+{q:"File for local DNS entries?",o:["/etc/resolv.conf","/etc/hosts","/etc/dns","/etc/network"],a:1},
+{q:"'ufw allow 80/tcp' does?",o:["Blocks 80","Opens port 80 TCP","Disables firewall","Enables logging"],a:1},
+{q:"Encrypted web protocol?",o:["HTTP","FTP","HTTPS/TLS","SMTP"],a:2},
+{q:"Subnet mask purpose?",o:["Encryption","Divides network","Assigns domains","Monitors traffic"],a:1},
+{q:"Copy files over SSH?",o:["cp","scp","mv","rsync only"],a:1},
+{q:"Nginx 'server block'?",o:["Load balancer","Virtual host config","Cache layer","Security module"],a:1},
+{q:"SSH keys > passwords.",o:["True","False"],a:0}
+]},
+{w:3,t:"Git & Version Control",q:[
+{q:"'git init' does?",o:["Clones repo","Initializes new repo","Creates branch","Pushes remote"],a:1},
+{q:"Merge vs rebase?",o:["Same","Merge: merge commit; Rebase: linear replay","Rebase deletes","Merge faster"],a:1},
+{q:"'git stash' does?",o:["Deletes changes","Saves uncommitted changes temporarily","Creates branch","Pushes remote"],a:1},
+{q:"Show commit history?",o:["git status","git log","git diff","git show"],a:1},
+{q:"What is a Pull Request?",o:["Download repo","Request to merge branches","Pull changes","Git command"],a:1},
+{q:"'git cherry-pick' does?",o:["Deletes commit","Applies specific commit","Creates tag","Reverts all"],a:1},
+{q:"Production branch in Git Flow?",o:["develop","feature","main/master","release"],a:2},
+{q:"Git hooks are?",o:["Remote repos","Auto scripts on events","Branch rules","Merge strategies"],a:1},
+{q:"'git reset --hard HEAD~1'?",o:["Soft undo","Removes last commit + changes","Revert commit","Stashes"],a:1},
+{q:"'git revert' deletes history.",o:["True","False"],a:1}
+]},
+{w:4,t:"Python for DevOps",q:[
+{q:"Python module for shell commands?",o:["os","subprocess","Both os and subprocess","sys"],a:2},
+{q:"json.loads(data) does?",o:["Writes JSON","Parses JSON to dict","Validates schema","Converts YAML"],a:1},
+{q:"YAML list syntax?",o:["Curly braces","Dashes (- item)","Parentheses","Semicolons"],a:1},
+{q:"HTTP requests library?",o:["urllib only","requests","http","flask"],a:1},
+{q:"try/except does?",o:["Loops","Handles errors gracefully","Defines function","Imports"],a:1},
+{q:"What is boto3?",o:["Web framework","AWS SDK for Python","Testing lib","YAML parser"],a:1},
+{q:"Read YAML in Python?",o:["yaml.safe_load()","json.load()","open().yaml()","parse.yaml()"],a:0},
+{q:"argparse does?",o:["Parses JSON","Parses CLI arguments","Parses HTML","Parses CSV"],a:1},
+{q:"print(type({})) output?",o:["list","dict","set","tuple"],a:1},
+{q:"f-strings: Python 3.6+",o:["True","False"],a:0}
+]},
+{w:5,t:"Docker Fundamentals",q:[
+{q:"Image vs container?",o:["Same","Image=template; Container=instance","Container on Hub","Image runs"],a:1},
+{q:"Build image from Dockerfile?",o:["docker run","docker build","docker create","docker compose"],a:1},
+{q:"FROM instruction does?",o:["Copies files","Sets base image","Runs command","Exposes port"],a:1},
+{q:"Volume purpose?",o:["Networking","Persistent storage","Caching","CPU"],a:1},
+{q:"Default network type?",o:["host","overlay","bridge","macvlan"],a:2},
+{q:"'docker compose up -d'?",o:["Builds only","Starts detached","Removes","Shows logs"],a:1},
+{q:"Multi-stage build?",o:["Multiple images","Multiple FROM = smaller size","Multiple containers","Caching"],a:1},
+{q:"EXPOSE 8080 does?",o:["Opens host port","Documents port 8080","Blocks port","Maps to 80"],a:1},
+{q:"Remove stopped containers?",o:["docker rm -f","system prune","container prune","B and C both"],a:3},
+{q:"Containers share host kernel.",o:["True","False"],a:0}
+]},
+{w:6,t:"Advanced Docker & Security",q:[
+{q:"Private registry?",o:["Docker Hub","Self-hosted repo","Firewall","Scanner"],a:1},
+{q:"Scan images for CVEs?",o:["Trivy / Scout","kubectl","Terraform","Ansible"],a:0},
+{q:"Why non-root containers?",o:["Performance","Less attack surface","Required","Saves memory"],a:1},
+{q:"Docker healthcheck?",o:["Scans CVEs","Checks functioning","Monitors CPU","Restarts daemon"],a:1},
+{q:"'--memory=512m'?",o:["Disk","512MB RAM limit","Swap","CPU"],a:1},
+{q:"Smallest base image?",o:["ubuntu","alpine","debian","centos"],a:1},
+{q:"containerd is?",o:["Linter","Container runtime","Plugin","Monitor"],a:1},
+{q:"'restart: unless-stopped'?",o:["Never","Restarts unless manually stopped","Once","On failure"],a:1},
+{q:".dockerignore?",o:["Lists containers","Excludes from build","Ignores errors","Skips layers"],a:1},
+{q:"Images are immutable.",o:["True","False"],a:0}
+]},
+{w:7,t:"Kubernetes Fundamentals",q:[
+{q:"What is a Pod?",o:["Node cluster","Smallest deployable unit","Namespace","Volume"],a:1},
+{q:"Scheduling decisions?",o:["kubelet","kube-scheduler","etcd","kube-proxy"],a:1},
+{q:"Deployment manages?",o:["Container","ReplicaSets and updates","Network policy","Storage"],a:1},
+{q:"NodePort does?",o:["Internal only","Port on each node","Cloud LB","DNS alias"],a:1},
+{q:"Cluster state stored in?",o:["kubelet","etcd","kube-proxy","CoreDNS"],a:1},
+{q:"ConfigMap is?",o:["Encrypted secrets","Non-confidential config","Network map","Selector"],a:1},
+{q:"kubectl apply -f?",o:["Deletes","Creates/updates resources","Shows YAML","Validates"],a:1},
+{q:"Namespace purpose?",o:["DNS","Logical isolation","Physical separation","Networking"],a:1},
+{q:"Liveness probe?",o:["Traffic readiness","Checks running, restarts if not","CPU","Disk"],a:1},
+{q:"K8s auto-restarts containers.",o:["True","False"],a:0}
+]},
+{w:8,t:"Advanced Kubernetes",q:[
+{q:"Ingress?",o:["Pod type","External HTTP/S access manager","Storage","Label"],a:1},
+{q:"PersistentVolume?",o:["Pod storage","Cluster storage resource","ConfigMap","Layer"],a:1},
+{q:"Helm?",o:["Monitor","K8s package manager","Runtime","CI/CD"],a:1},
+{q:"RBAC?",o:["Resource Based","Role-Based Access Control","Runtime Based","Replica Based"],a:1},
+{q:"StatefulSet for?",o:["Stateless","Stable IDs + persistent storage","Batch jobs","DaemonSets"],a:1},
+{q:"Network Policy?",o:["DNS","Pod-to-pod traffic control","Load balancing","Quotas"],a:1},
+{q:"DaemonSet?",o:["Pod per node","Scheduled pods","Secrets","Rolling updates"],a:0},
+{q:"Rollback command?",o:["kubectl delete","kubectl rollout undo","kubectl reset","kubectl revert"],a:1},
+{q:"StorageClass?",o:["Pod type","Dynamic PV provisioning","Network","RBAC"],a:1},
+{q:"Helm charts in Git.",o:["True","False"],a:0}
+]},
+{w:9,t:"CI/CD — GitHub Actions",q:[
+{q:"Workflow triggers?",o:["Events (push/PR/schedule/manual)","Only pushes","Only PRs","Only cron"],a:0},
+{q:"A 'job' is?",o:["Single command","Steps on same runner","Repository","Env var"],a:1},
+{q:"Workflows defined in?",o:["package.json",".github/workflows/*.yml","Jenkinsfile",".gitlab-ci.yml"],a:1},
+{q:"actions/checkout?",o:["Deploys","Checks out repo on runner","Tests","Publishes"],a:1},
+{q:"Store secrets?",o:["Workflow file","GitHub Secrets",".env file","Comments"],a:1},
+{q:"Matrix build?",o:["Same job, multiple params","Docker build","Parallel deploy","Caching"],a:0},
+{q:"'needs: [build]'?",o:["Install deps","Wait for build job","Parallel","Skip"],a:1},
+{q:"Reusable workflow?",o:["Template","Callable by others","Cron","Action"],a:1},
+{q:"Cache deps?",o:["actions/cache","docker cache","npm only","Not possible"],a:0},
+{q:"Deploy to AWS/Azure/GCP.",o:["True","False"],a:0}
+]},
+{w:10,t:"Jenkins & Advanced CI/CD",q:[
+{q:"Jenkinsfile?",o:["Docker config","Pipeline in repo","Test script","Artifact"],a:1},
+{q:"Declarative vs Scripted?",o:["Same","pipeline{} vs node{} Groovy","Only Scripted","No stages"],a:1},
+{q:"Shared Library?",o:["Plugin","Reusable code in separate repo","Image","Cache"],a:1},
+{q:"ArgoCD?",o:["CI tool","GitOps CD for K8s","Registry","Test framework"],a:1},
+{q:"GitOps principle?",o:["Reviews only","Git = source of truth","Actions only","Manual"],a:1},
+{q:"GitLab Runner?",o:["Branch","Agent executing jobs","Merge tool","Image"],a:1},
+{q:"Blue/Green?",o:["Color logs","Two envs, traffic switches","Testing","Branching"],a:1},
+{q:"Canary?",o:["Full rollout","Small % to new version","Rollback","Testing"],a:1},
+{q:"Pipeline as code?",o:["Python only","CI/CD in version-controlled files","GUI","Code in pipeline"],a:1},
+{q:"ArgoCD auto-rollback.",o:["True","False"],a:0}
+]},
+{w:11,t:"Terraform — IaC",q:[
+{q:"terraform init?",o:["Creates","Inits + downloads providers","Destroys","Shows plan"],a:1},
+{q:"State is?",o:["Cloud config","File tracking resources","Log","Backup"],a:1},
+{q:"terraform plan?",o:["Creates","Shows changes without applying","Destroys","Inits"],a:1},
+{q:"Module?",o:["Provider","Reusable TF config","State file","Output"],a:1},
+{q:"Remote state (S3)?",o:["Faster","Team collab + locking","Syntax","Required"],a:1},
+{q:"terraform destroy?",o:["Removes state","Destroys all managed resources","Removes TF","Resets"],a:1},
+{q:"Workspace?",o:["GUI","Isolated state env","Module type","Var file"],a:1},
+{q:"terraform import?",o:["Imports modules","Brings existing under TF","Imports vars","Downloads"],a:1},
+{q:"Variables vs Outputs?",o:["Same","Vars=input; Outputs=expose values","Vars=outputs","Outputs from files"],a:1},
+{q:"TF: AWS + Azure + GCP.",o:["True","False"],a:0}
+]},
+{w:12,t:"Ansible — Config Mgmt",q:[
+{q:"Connects via?",o:["HTTP","SSH","WinRM","gRPC"],a:1},
+{q:"Playbook?",o:["Host list","YAML defining tasks","Python script","Config"],a:1},
+{q:"Role?",o:["Permission","Organized tasks/handlers/templates","Inventory","Connection"],a:1},
+{q:"Vault?",o:["Password mgr","Encrypts sensitive data","Backup","Registry"],a:1},
+{q:"Idempotency?",o:["Run once","Multiple runs = same result","Parallel","Error handling"],a:1},
+{q:"Jinja2 template?",o:["YAML","Dynamic file with vars","Inventory","Module"],a:1},
+{q:"Inventory?",o:["Playbook list","Target hosts/groups","Module lib","Log"],a:1},
+{q:"Handler?",o:["Error handler","Runs when notified","Connection","Var type"],a:1},
+{q:"Galaxy?",o:["Cloud","Community role hub","CI/CD","Secrets"],a:1},
+{q:"Requires agents.",o:["True","False"],a:1}
+]},
+{w:13,t:"AWS Core Services",q:[
+{q:"VPC?",o:["Server","Isolated virtual network","Database","CDN"],a:1},
+{q:"Public vs private subnet?",o:["Same","Public→IGW; Private→no","Private faster","Public more"],a:1},
+{q:"IAM Role?",o:["User account","Assumable permissions","Access key","Network policy"],a:1},
+{q:"S3?",o:["Compute","Object storage","Database","Networking"],a:1},
+{q:"EC2?",o:["Container","Virtual server","Database","Lambda"],a:1},
+{q:"Security Group?",o:["Encrypts","Virtual firewall","Manages users","Routes"],a:1},
+{q:"Lambda?",o:["VM","Serverless compute","Database","Container svc"],a:1},
+{q:"RDS?",o:["CDN","Managed relational DB","Queue","Registry"],a:1},
+{q:"ALB?",o:["DNS","Distributes HTTP/S traffic","Firewall","CDN"],a:1},
+{q:"Free Tier: 750h/mo t2.micro.",o:["True","False"],a:0}
+]},
+{w:14,t:"AWS DevOps & Advanced",q:[
+{q:"CloudFormation?",o:["Monitoring","AWS native IaC","CI/CD","Containers"],a:1},
+{q:"CodePipeline?",o:["Editor","Managed CI/CD","Registry","DNS"],a:1},
+{q:"CloudWatch?",o:["IAM","Monitors + alarms","Stores objects","Routes"],a:1},
+{q:"ECS?",o:["Serverless DB","Docker on AWS","File storage","Email"],a:1},
+{q:"ECS vs EKS?",o:["Same","ECS=AWS; EKS=managed K8s","EKS cheaper","ECS=K8s"],a:1},
+{q:"Fargate?",o:["VM","Serverless containers","Storage","Network"],a:1},
+{q:"Parameter Store?",o:["DB","Config + secrets storage","Deploy","Compute"],a:1},
+{q:"Route 53?",o:["Containers","DNS + domain registration","Logs","Storage"],a:1},
+{q:"Blue/Green on ECS?",o:["Manual","Target groups swap","Rollback only","Canary"],a:1},
+{q:"ECR = managed registry.",o:["True","False"],a:0}
+]},
+{w:15,t:"Multi-Cloud",q:[
+{q:"Azure Resource Group?",o:["Network","Logical container","Storage","Subscription"],a:1},
+{q:"Azure DevOps?",o:["IDE","Suite of DevOps tools","Container svc","Monitor"],a:1},
+{q:"AKS?",o:["Key Service","Azure Kubernetes Service","Kinesis","Knowledge"],a:1},
+{q:"GCP ≈ Lambda?",o:["Cloud Run","Cloud Functions","Compute Engine","App Engine"],a:1},
+{q:"GKE?",o:["Serverless","GCP managed K8s","Database","CDN"],a:1},
+{q:"Cloud Build?",o:["IDE","CI/CD service","Storage","Monitor"],a:1},
+{q:"Multi-cloud advantage?",o:["Cheaper","Avoids lock-in","Simpler","Faster"],a:1},
+{q:"Cross-cloud IaC?",o:["CloudFormation","Terraform","ARM","Deployment Mgr"],a:1},
+{q:"Cloud Run?",o:["VM","Serverless containers","DB","CI/CD"],a:1},
+{q:"TF abstracts cloud diffs.",o:["True","False"],a:0}
+]},
+{w:16,t:"Service Mesh & Cloud-Native",q:[
+{q:"Service mesh?",o:["Router","Service communication layer","Runtime","CI/CD"],a:1},
+{q:"Istio sidecar?",o:["LB","Envoy per pod","DNS","Scanner"],a:1},
+{q:"mTLS?",o:["Logging","Mutual auth","Rate limiting","Autoscale"],a:1},
+{q:"API Gateway?",o:["DB proxy","Routing + auth entry point","Registry","Monitor"],a:1},
+{q:"12-Factor App?",o:["Framework","SaaS methodology","Deploy strategy","Testing"],a:1},
+{q:"Circuit breaker?",o:["Switch","Stops calling failing svc","Deploy","Logging"],a:1},
+{q:"Message queue?",o:["Sync","Async between services","DB","DNS"],a:1},
+{q:"Canary in Istio?",o:["Full rollout","Traffic split","Rollback","Blue/green"],a:1},
+{q:"Feature flags?",o:["Branching","Toggle without deploy","Testing","Alert"],a:1},
+{q:"Kafka = event streaming.",o:["True","False"],a:0}
+]},
+{w:17,t:"Prometheus & Grafana",q:[
+{q:"Prometheus?",o:["Logger","Time-series monitoring","CI/CD","Runtime"],a:1},
+{q:"Collects metrics how?",o:["Push","Pull — scrapes endpoints","Log parse","DB query"],a:1},
+{q:"PromQL?",o:["Language","Prometheus Query Language","Config","Deploy"],a:1},
+{q:"Grafana?",o:["Collects","Visualizes in dashboards","Stores","Alerts only"],a:1},
+{q:"Alertmanager?",o:["Plugin","Handles Prometheus alerts","Collector","Exporter"],a:1},
+{q:"Node Exporter?",o:["K8s","Exposes OS metrics","Parser","Network"],a:1},
+{q:"4 metric types?",o:["Min/Max/Avg/Sum","Counter/Gauge/Histogram/Summary","CPU/Mem/Disk/Net","Info/Warn/Error/Crit"],a:1},
+{q:"kube-prometheus-stack?",o:["Distro","Helm chart for monitoring","Logging","Security"],a:1},
+{q:"rate(x[5m])?",o:["Total","Per-second rate over 5min","Avg latency","Errors"],a:1},
+{q:"Grafana = Prometheus only.",o:["True","False"],a:1}
+]},
+{w:18,t:"ELK/EFK Logging",q:[
+{q:"ELK?",o:["Elastic Load","Elasticsearch+Logstash+Kibana","Event Log","Encrypted Log"],a:1},
+{q:"Fluentd?",o:["DB","Unified log collector","Visualization","Monitor"],a:1},
+{q:"Elasticsearch?",o:["Queue","Distributed search engine","Server","CI/CD"],a:1},
+{q:"Kibana?",o:["Collector","Visualization for ES","Exporter","Runtime"],a:1},
+{q:"Structured logging?",o:["Plain text","JSON key-value","Compression","Encryption"],a:1},
+{q:"Correlation ID?",o:["User ID","Request tracker across services","Log level","Label"],a:1},
+{q:"Loki?",o:["ES replacement","Lightweight log aggregation","Monitor","Secrets"],a:1},
+{q:"Distributed tracing?",o:["Logs","Request flow through services","Metrics","DNS"],a:1},
+{q:"OpenTelemetry?",o:["Logger","Unified metrics/logs/traces standard","Cloud","Deploy"],a:1},
+{q:"EFK > ELK on K8s.",o:["True","False"],a:0}
+]},
+{w:19,t:"DevSecOps",q:[
+{q:"Shift left?",o:["Cloud","Security earlier","Left-aligned","Stage first"],a:1},
+{q:"SAST?",o:["Simple App","Static Application Security Testing","Server","Secret"],a:1},
+{q:"DAST?",o:["Data","Dynamic Application Security Testing","Deploy","DB"],a:1},
+{q:"Vault?",o:["CI/CD","Secrets management","Registry","Logging"],a:1},
+{q:"OPA?",o:["Monitor","Policy engine","Cloud","Runtime"],a:1},
+{q:"Snyk?",o:["Servers","Scans vulnerabilities","Secrets","Deploys"],a:1},
+{q:"Pod Security Standards?",o:["Network","Security profiles for pods","RBAC","Storage"],a:1},
+{q:"CIS Benchmark?",o:["CI/CD","Security best practices","Container","Cloud"],a:1},
+{q:"Supply chain attack?",o:["Network","Via dependencies/pipeline","DDoS","SQL injection"],a:1},
+{q:"Scan only before prod.",o:["True","False"],a:1}
+]},
+{w:20,t:"SRE Practices",q:[
+{q:"SRE?",o:["Software Release","Site Reliability Engineering","System Resource","Secure Runtime"],a:1},
+{q:"SLI?",o:["Service Level Indicator","System Load","Launch Instance","Login"],a:0},
+{q:"SLO?",o:["Service Level Objective","System Load","Launch Order","Log"],a:0},
+{q:"Error budget?",o:["Cost","Allowed unreliability (100%-SLO)","Bugs","Incidents"],a:1},
+{q:"Chaos engineering?",o:["Random","Deliberately inject failures","Load test","Pen test"],a:1},
+{q:"Blameless postmortem?",o:["Fire someone","Analyze without blame","Audit","Review"],a:1},
+{q:"Toil?",o:["Manual work to automate","Tech debt","Bugs","Meetings"],a:0},
+{q:"k6?",o:["Scanning","Load testing","Logs","Secrets"],a:1},
+{q:"Runbook?",o:["Script","Incident procedures","Tests","Dashboard"],a:1},
+{q:"SRE goal = 100% uptime.",o:["True","False"],a:1}
+]},
+{w:21,t:"GitOps & Progressive Delivery",q:[
+{q:"GitOps core?",o:["Use GitHub","Git = source of truth","Commit often","Branch per env"],a:1},
+{q:"App of Apps?",o:["Microservice","Parent manages children","CI/CD","Naming"],a:1},
+{q:"Flux CD?",o:["CI","GitOps for K8s","Monitor","Registry"],a:1},
+{q:"Argo Rollouts?",o:["Logger","Advanced deploy controller","Pipeline","Secrets"],a:1},
+{q:"Kustomize?",o:["Templating","Config via patches","Helm alt","CI/CD"],a:1},
+{q:"Sealed Secrets?",o:["Regular","Encrypted for Git","Vault","Env vars"],a:1},
+{q:"ArgoCD drift detection?",o:["Logs","Compares live vs Git","Manual","Prometheus"],a:1},
+{q:"Progressive delivery?",o:["Faster","Gradual + automated checks","Branching","Testing"],a:1},
+{q:"External Secrets Operator?",o:["Scanner","Syncs external→K8s","Generator","Encryption"],a:1},
+{q:"Never manual kubectl in prod.",o:["True","False"],a:0}
+]},
+{w:22,t:"Platform Engineering",q:[
+{q:"Platform Engineering?",o:["Cloud","Internal dev platforms","Servers","Terraform"],a:1},
+{q:"Backstage?",o:["Deploy","Dev portal (Spotify)","Monitor","CI/CD"],a:1},
+{q:"Crossplane?",o:["CI/CD","K8s-native cloud mgmt","Monitor","Secrets"],a:1},
+{q:"Golden Path?",o:["Short route","Recommended approach","Branching","Monitor"],a:1},
+{q:"K8s Operator?",o:["Human","Custom controller for apps","CLI","Network"],a:1},
+{q:"FinOps?",o:["Cloud cost management","Deploy","Security","Monitor"],a:0},
+{q:"Ephemeral envs?",o:["Prod","Temporary per-PR","Staging","Dev VMs"],a:1},
+{q:"CRD?",o:["Container Runtime","Custom Resource Definition","Cluster Role","Config"],a:1},
+{q:"Service catalog?",o:["API list","Central service registry","Deploy log","Registry"],a:1},
+{q:"Platform replaces DevOps.",o:["True","False"],a:1}
+]},
+{w:23,t:"Advanced K8s & Observability",q:[
+{q:"HPA?",o:["Scales nodes","Auto-scales pods on metrics","Storage","Namespaces"],a:1},
+{q:"VPA?",o:["Private Access","Vertical Pod Autoscaler","Volume","Vulnerability"],a:1},
+{q:"Cluster Autoscaler?",o:["Pods","Adds/removes nodes","Services","Namespaces"],a:1},
+{q:"Velero?",o:["Monitor","K8s backup + DR","Deploy","Mesh"],a:1},
+{q:"Kubecost?",o:["Deploy","K8s cost monitoring","Security","Logging"],a:1},
+{q:"Admission controller?",o:["Auth","Validates before persisting","Network","Scheduler"],a:1},
+{q:"Metrics/logs/traces?",o:["Same","Numbers/events/flow","All same","Metrics only"],a:1},
+{q:"OTel Collector?",o:["Stores","Receives+processes+exports","Dashboards","Alerts"],a:1},
+{q:"CKA?",o:["Certified K8s Admin","Cloud Architect","Container Knowledge","Cluster Key"],a:0},
+{q:"Set requests AND limits.",o:["True","False"],a:0}
+]},
+{w:24,t:"Career Prep",q:[
+{q:"DORA metrics?",o:["Docker","Freq/LeadTime/CFR/MTTR","DB","Dev Opinion"],a:1},
+{q:"MTTR?",o:["Deploy time","Restore after incident","Between incidents","Detect time"],a:1},
+{q:"TF vs Ansible?",o:["Same","TF provisions; Ansible configures","Ansible VMs","TF playbooks"],a:1},
+{q:"Immutable infra?",o:["Changes often","Replaced, never modified","Encrypted","On-prem"],a:1},
+{q:"Container vs VM?",o:["Same","Shared kernel vs own OS","VMs faster","Containers heavier"],a:1},
+{q:"Infra drift?",o:["Migration","Actual ≠ desired state","Latency","Versions"],a:1},
+{q:"Least privilege?",o:["Everyone admin","Minimum permissions","Strong passwords","MFA"],a:1},
+{q:"Rolling update?",o:["All restart","Gradual pod replacement","Manual","Blue/green"],a:1},
+{q:"Tech debt?",o:["Cloud cost","Shortcuts → future work","Bugs","Incidents"],a:1},
+{q:"DevOps = dev + ops knowledge.",o:["True","False"],a:0}
+]},
+{w:25,t:"Capstone Part 1",q:[
+{q:"C4 model?",o:["CI/CD","Context/Container/Component/Code","Cloud","Coding"],a:1},
+{q:"Good values.yaml?",o:["Only tags","All params + defaults","Passwords","Replicas only"],a:1},
+{q:"Liveness vs readiness?",o:["Same","Alive? vs Takes traffic?","Readiness only","Liveness only"],a:1},
+{q:"Multi-stage why?",o:["Speed only","Smaller + secure","Required","Logging"],a:1},
+{q:"Health check practice?",o:["Just 200","App+DB+dependencies","None","CPU only"],a:1},
+{q:"TF backend?",o:["DB","State storage location","Provider","CI/CD"],a:1},
+{q:"Separate environments?",o:["Cost","Protects production","Law","Performance"],a:1},
+{q:"Right-sizing?",o:["Bigger","Match actual usage","Autoscale only","Spot"],a:1},
+{q:"Deploy strategy doc?",o:["Jenkinsfile","How releases deploy","Dockerfile","TF plan"],a:1},
+{q:"Every svc MUST own DB.",o:["True","False — depends"],a:1}
+]},
+{w:26,t:"Final Review",q:[
+{q:"Good portfolio?",o:["Just code","Arch+README+CI/CD+monitor","Dockerfile","Only TF"],a:1},
+{q:"DevOps vs trad ops?",o:["Tools","Culture of collaboration","Salary","Title"],a:1},
+{q:"GitOps reconciliation?",o:["Pipeline","Desired vs actual comparison","Merge","Review"],a:1},
+{q:"3 pillars?",o:["CPU/Mem/Disk","Metrics/Logs/Traces","Alerts/Dash/Reports","SLI/SLO/SLA"],a:1},
+{q:"Top DevOps skill?",o:["Every tool","Problem-solving + learning","Code only","Network only"],a:1},
+{q:"Defense in depth?",o:["One firewall","Multiple security layers","Encryption only","RBAC only"],a:1},
+{q:"Prod K8s secrets?",o:["ConfigMaps","External stores + operators","Hardcoded","Env only"],a:1},
+{q:"SLA?",o:["Internal target","Customer contract","Metric","Schedule"],a:1},
+{q:"After deploy?",o:["Nothing","Monitor+logs+rollback ready","Delete old","Resume"],a:1},
+{q:"DevOps = journey.",o:["True","False"],a:0}
+]},
+{w:27,t:"🏆 FINAL ASSESSMENT",q:[
+{q:"find / -name '*.log' -mtime +30 -delete?",o:["Finds logs","Deletes logs >30 days old","Recent files","Deletes all"],a:1},
+{q:"Uncatchable Linux signal?",o:["SIGTERM","SIGINT","SIGKILL (9)","SIGHUP"],a:2},
+{q:"TCP vs UDP?",o:["TCP faster","TCP=reliable; UDP=fast/unreliable","UDP secure","Same"],a:1},
+{q:"Nginx proxy_pass?",o:["Blocks","Forwards to backend","Caches","SSL"],a:1},
+{q:"CIDR /24?",o:["256 hosts, 255.255.255.0","128","512","1024"],a:0},
+{q:"CMD vs ENTRYPOINT?",o:["Same","ENTRY=exec; CMD=defaults","CMD first","ENTRY old"],a:1},
+{q:"Docker layer caching?",o:["None","Change invalidates following layers","FROM only","Order irrelevant"],a:1},
+{q:"COPY vs ADD?",o:["Same","ADD: URLs+tar; COPY: preferred","COPY old","ADD faster"],a:1},
+{q:"Pod lifecycle?",o:["Create-Run-Delete","Pending→Creating→Running→Done","Start-Stop","Init-Ready"],a:1},
+{q:"Service finds Pods via?",o:["Name","Label selectors","IP","Namespace only"],a:1},
+{q:"Node down → ?",o:["Nothing","Detect→mark→reschedule","All lost","Manual"],a:1},
+{q:"K8s Operator?",o:["Human","Custom controller+CRDs","CLI","Strategy"],a:1},
+{q:"Delivery vs Deployment?",o:["Same","Delivery=manual gate; Deploy=full auto","Delivery faster","More tools"],a:1},
+{q:"TF state locking?",o:["Encrypt","Prevents concurrent corruption","Lock changes","Auth"],a:1},
+{q:"TF secrets?",o:["Hardcode","tfvars+env+Vault","Git","Comments"],a:1},
+{q:"HA AWS design?",o:["One EC2","Multi-AZ+ALB+ASG+RDS+CloudFront","Lambda","Single AZ"],a:1},
+{q:"Shared Responsibility?",o:["Provider all","Provider=infra; You=data+config","You all","Optional"],a:1},
+{q:"3 observability pillars?",o:["CPU/Mem/Disk","Metrics/Logs/Traces","Monitor only","Logs only"],a:1},
+{q:"Avoid alert fatigue?",o:["Alert all","Symptoms+severity+routing","Disable","Email only"],a:1},
+{q:"Zero-trust?",o:["Trust inside","Never trust, always verify","No security","Firewall"],a:1},
+{q:"GitOps reconciliation?",o:["Manual","Continuously compare+correct","Webhooks","Scheduled"],a:1},
+{q:"Zero-downtime DB migration?",o:["Stop+migrate","Expand-and-contract","Skip","Blue/green DB"],a:1},
+{q:"H vs V scaling?",o:["Same","H=more instances; V=bigger","H cheaper","V better"],a:1},
+{q:"1.2GB→<100MB image?",o:["Impossible","Multi-stage+Alpine+minimize","Compress","Smaller files"],a:1},
+{q:"2AM incident response?",o:["Morning","Ack→assess→comms→investigate→mitigate→postmortem","Restart","Escalate"],a:1}
+]}
+];
+
+const MONTHS = [
+  {name:"Month 1: Foundations",weeks:[1,2,3,4],color:"#1B3A5C",emoji:"🐧"},
+  {name:"Month 2: Containers & K8s",weeks:[5,6,7,8],color:"#2E75B6",emoji:"🐳"},
+  {name:"Month 3: CI/CD & IaC",weeks:[9,10,11,12],color:"#27AE60",emoji:"⚙️"},
+  {name:"Month 4: Cloud",weeks:[13,14,15,16],color:"#E67E22",emoji:"☁️"},
+  {name:"Month 5: Monitoring & Security",weeks:[17,18,19,20],color:"#8E44AD",emoji:"🔒"},
+  {name:"Month 6: Advanced & Capstone",weeks:[21,22,23,24,25,26],color:"#E74C3C",emoji:"🚀"},
+  {name:"Final Assessment",weeks:[27],color:"#FFD700",emoji:"🏆"}
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let currentUser = null;
+let currentQuiz = null;
+let userAnswers = {};
+let currentQIdx = 0;
+let timeLeft = 0;
+let timerInterval = null;
+
+function getConfig() {
+  const d = localStorage.getItem("dbc_config");
+  return d ? JSON.parse(d) : { unlockedWeeks: [1], members: {} };
+}
+function saveConfig(c) { localStorage.setItem("dbc_config", JSON.stringify(c)); }
+function getScores() {
+  const d = localStorage.getItem("dbc_scores");
+  return d ? JSON.parse(d) : {};
+}
+function saveScores(s) { localStorage.setItem("dbc_scores", JSON.stringify(s)); }
+
+// ═══════════════════════════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + id).classList.add("active");
+}
+
+function showError(msg) {
+  const el = document.getElementById("login-error");
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
+}
+
+function doLogin() {
+  const name = document.getElementById("login-name").value.trim().toLowerCase();
+  if (!name) { showError("Enter your username"); return; }
+  const cfg = getConfig();
+  if (!cfg.members[name]) { showError("Not registered. Ask your bootcamp admin to add you."); return; }
+  if (!cfg.members[name].active) { showError("Access revoked. Contact your bootcamp admin."); return; }
+  currentUser = name;
+  localStorage.setItem("dbc_user", name);
+  showError("");
+  renderHome();
+}
+
+function doAdminLogin() {
+  if (document.getElementById("admin-pw").value === ADMIN_PW) {
+    showError("");
+    renderAdmin();
+  } else { showError("Wrong admin password"); }
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem("dbc_user");
+  document.getElementById("login-name").value = "";
+  showScreen("login");
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════════════
+function renderHome() {
+  showScreen("home");
+  document.getElementById("home-username").textContent = currentUser;
+  const scores = getScores()[currentUser] || {};
+  const cfg = getConfig();
+  const taken = Object.keys(scores).length;
+  const avg = taken ? (Object.values(scores).reduce((s,v) => s + v.s, 0) / taken).toFixed(1) : "—";
+  const passed = Object.values(scores).filter(v => v.s >= 7).length;
+
+  document.getElementById("stats-bar").innerHTML = [
+    {icon:"📝",val:taken,label:"Quizzes Taken"},
+    {icon:"📊",val:taken ? avg+"/10" : "—",label:"Average Score"},
+    {icon:"✅",val:passed,label:"Passed (7+)"}
+  ].map(s => `<div class="card stat-card"><div style="font-size:24px;margin-bottom:4px">${s.icon}</div><div style="font-size:22px;font-weight:800;color:#5b9bd5">${s.val}</div><div style="font-size:11px;color:#667788;margin-top:2px">${s.label}</div></div>`).join("");
+
+  document.getElementById("quiz-grid").innerHTML = MONTHS.map(m => `
+    <div class="mb-24">
+      <div class="flex gap-12 mb-16" style="align-items:center">
+        <span style="font-size:20px">${m.emoji}</span>
+        <h2 style="font-size:18px;font-weight:700;color:#c8d6e5">${m.name}</h2>
+      </div>
+      <div class="grid quiz-grid" style="grid-template-columns:repeat(auto-fill,minmax(195px,1fr))">
+        ${m.weeks.map(w => {
+          const q = Q[w-1];
+          const unlocked = cfg.unlockedWeeks.includes(w);
+          const result = scores["w"+w];
+          const p = result && result.s >= (w===27?19:7);
+          return `<button class="card week-btn" style="--accent:${m.color}" ${unlocked ? `onclick="startQuiz(${w-1})"` : "disabled"}>
+            ${!unlocked ? '<div style="position:absolute;top:10px;right:10px;font-size:16px">🔒</div>' : ""}
+            <div style="font-size:11px;font-weight:700;color:${m.color};letter-spacing:2px">${w===27?"FINAL":"WEEK "+w}</div>
+            <div style="font-size:13px;font-weight:600;margin-top:4px;line-height:1.3">${q.t}</div>
+            <div style="font-size:11px;color:#556677;margin-top:6px">${q.q.length}q • ${w===27?"45":"10"}min</div>
+            ${result ? `<div class="badge ${p?"badge-pass":"badge-fail"}" style="margin-top:8px">${result.s}/${result.t} ${p?"✓":"✗"}</div>` : ""}
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════════════════
+function startQuiz(idx) {
+  const q = Q[idx];
+  const shuffled = q.q.map(qq => {
+    const idxs = qq.o.map((_,i) => i);
+    for (let j = idxs.length-1; j > 0; j--) { const k = Math.floor(Math.random()*(j+1)); [idxs[j],idxs[k]]=[idxs[k],idxs[j]]; }
+    return { q: qq.q, so: idxs.map(i => qq.o[i]), ca: idxs.indexOf(qq.a) };
+  });
+  currentQuiz = { w: q.w, t: q.t, sq: shuffled };
+  userAnswers = {};
+  currentQIdx = 0;
+  timeLeft = q.w === 27 ? 2700 : 600;
+  showScreen("quiz");
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("quiz-timer").textContent = "⏱ " + Math.floor(timeLeft/60) + ":" + (timeLeft%60).toString().padStart(2,"0");
+    if (timeLeft < 60) document.getElementById("quiz-timer").style.color = "#E74C3C";
+    else document.getElementById("quiz-timer").style.color = "#5b9bd5";
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+  }, 1000);
+  document.getElementById("quiz-timer").textContent = "⏱ " + Math.floor(timeLeft/60) + ":" + (timeLeft%60).toString().padStart(2,"0");
+}
+
+function renderQuestion() {
+  const q = currentQuiz.sq[currentQIdx];
+  const total = currentQuiz.sq.length;
+  const mc = MONTHS.find(m => m.weeks.includes(currentQuiz.w))?.color || "#5b9bd5";
+
+  document.getElementById("quiz-header").innerHTML = `
+    <div style="font-size:11px;color:${mc};font-weight:700;letter-spacing:2px">${currentQuiz.w===27?"FINAL ASSESSMENT":"WEEK "+currentQuiz.w}</div>
+    <h2 style="font-size:22px;font-weight:700;margin-top:4px">${currentQuiz.t}</h2>`;
+
+  document.getElementById("quiz-progress").innerHTML = Array.from({length:total},(_,i) =>
+    `<div class="progress-dot" onclick="currentQIdx=${i};renderQuestion()" style="background:${i===currentQIdx?mc:userAnswers[i]!==undefined?"rgba(91,155,213,0.4)":"rgba(255,255,255,0.06)"}"></div>`
+  ).join("");
+
+  document.getElementById("quiz-question").innerHTML = `
+    <div style="font-size:12px;color:#667788;margin-bottom:8px">Question ${currentQIdx+1} of ${total}</div>
+    <h3 style="font-size:18px;font-weight:700;line-height:1.4">${q.q}</h3>`;
+
+  document.getElementById("quiz-options").innerHTML = q.so.map((opt, i) => `
+    <button class="option-btn ${userAnswers[currentQIdx]===i?"selected":""}" style="--accent:${mc}" onclick="userAnswers[${currentQIdx}]=${i};renderQuestion()">
+      <div class="option-circle">${String.fromCharCode(65+i)}</div>
+      <span>${opt}</span>
+    </button>
+  `).join("");
+
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById("quiz-nav").innerHTML = `
+    <button class="btn btn-ghost btn-sm" ${currentQIdx===0?"disabled style='opacity:0.3'":""} onclick="currentQIdx--;renderQuestion()">← Prev</button>
+    <span style="font-size:12px;color:#556677">${answered}/${total}</span>
+    ${currentQIdx < total-1
+      ? `<button class="btn btn-sm" style="background:${mc};color:#fff" onclick="currentQIdx++;renderQuestion()">Next →</button>`
+      : `<button class="btn btn-success btn-sm" ${answered<total?"disabled style='opacity:0.3'":""} onclick="submitQuiz()">Submit ✓</button>`
+    }`;
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  let score = 0;
+  currentQuiz.sq.forEach((q, i) => { if (userAnswers[i] === q.ca) score++; });
+  const total = currentQuiz.sq.length;
+  const passT = currentQuiz.w === 27 ? Math.ceil(total * 0.76) : 7;
+  const passed = score >= passT;
+
+  // Save
+  const scores = getScores();
+  if (!scores[currentUser]) scores[currentUser] = {};
+  const prev = scores[currentUser]["w"+currentQuiz.w];
+  if (!prev || score > prev.s) {
+    scores[currentUser]["w"+currentQuiz.w] = { s: score, t: total, d: new Date().toISOString().slice(0,10) };
+    saveScores(scores);
+  }
+
+  const mc = MONTHS.find(m => m.weeks.includes(currentQuiz.w))?.color || "#5b9bd5";
+  document.getElementById("results-content").innerHTML = `
+    <div style="font-size:64px;margin:40px 0 16px">${passed?"🎉":"📚"}</div>
+    <h1 style="font-size:40px;font-weight:800;color:${passed?"#27AE60":"#E74C3C"}">${score} / ${total}</h1>
+    <p style="font-size:18px;color:#8899aa;margin-top:8px">${currentQuiz.w===27?"Final Assessment":"Week "+currentQuiz.w}: ${currentQuiz.t}</p>
+    <div style="margin:28px auto;padding:20px;border-radius:16px;background:${passed?"rgba(39,174,96,0.1)":"rgba(231,76,60,0.1)"};border:1px solid ${passed?"rgba(39,174,96,0.3)":"rgba(231,76,60,0.3)"};max-width:380px">
+      <div style="font-size:22px;font-weight:700;color:${passed?"#27AE60":"#E74C3C"}">${passed?"✅ PASSED!":"❌ NOT YET"}</div>
+      <p style="font-size:13px;color:#8899aa;margin:6px 0 0">${passed?"Score saved! Great job.":"You need "+passT+"/"+total+" to pass. Review and retry."}</p>
+    </div>
+    <div style="text-align:left;margin-top:24px">
+      <h3 style="font-size:14px;color:#5b9bd5;margin-bottom:10px">Results:</h3>
+      ${currentQuiz.sq.map((qq, i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:3px;border-radius:6px;background:${userAnswers[i]===qq.ca?"rgba(39,174,96,0.05)":"rgba(231,76,60,0.05)"}">
+          <span style="font-size:14px">${userAnswers[i]===qq.ca?"✅":"❌"}</span>
+          <span style="font-size:12px;color:#aabbcc">Q${i+1}: ${qq.q.substring(0,55)}${qq.q.length>55?"...":""}</span>
+        </div>
+      `).join("")}
+    </div>
+    <div class="flex gap-12" style="justify-content:center;margin-top:28px">
+      <button class="btn" style="background:${mc};color:#fff" onclick="startQuiz(${currentQuiz.w-1})">Retake</button>
+      <button class="btn btn-ghost" onclick="renderHome()">Back</button>
+    </div>`;
+  showScreen("results");
+}
+
+function exitQuiz() { clearInterval(timerInterval); renderHome(); }
+
+// ═══════════════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════════════
+function renderAdmin() {
+  showScreen("admin");
+  const cfg = getConfig();
+  const scores = getScores();
+
+  // Week management
+  document.getElementById("admin-weeks").innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;color:#5b9bd5">🔓 Week Management <span style="font-size:12px;color:#667788">(Click to toggle)</span></h2>
+    <div class="flex gap-8 mb-16" style="flex-wrap:wrap">
+      ${Array.from({length:27},(_,i)=>i+1).map(w => {
+        const u = cfg.unlockedWeeks.includes(w);
+        return `<button class="admin-week-btn" onclick="toggleWeek(${w})" style="background:${u?"rgba(39,174,96,0.2)":"rgba(255,255,255,0.04)"};color:${u?"#27AE60":"#556677"}" title="${Q[w-1].t}">${w===27?"Final":"W"+w} ${u?"🔓":"🔒"}</button>`;
+      }).join("")}
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-success btn-sm" onclick="unlockAll()">Unlock All</button>
+      <button class="btn btn-danger btn-sm" onclick="lockAll()">Lock All (except W1)</button>
+    </div>`;
+
+  // Members
+  const members = Object.entries(cfg.members);
+  document.getElementById("admin-members").innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;color:#5b9bd5">👥 Members (${members.length})</h2>
+    <div class="flex gap-8 mb-16">
+      <input id="new-member" class="input input-sm" style="flex:1" placeholder="Add username..." onkeydown="if(event.key==='Enter')addMember()">
+      <button class="btn btn-primary btn-sm" onclick="addMember()">Add</button>
+    </div>
+    ${members.map(([name, data]) => {
+      const us = scores[name] || {};
+      const cnt = Object.keys(us).length;
+      const avg = cnt ? (Object.values(us).reduce((s,v)=>s+v.s,0)/cnt).toFixed(1) : "—";
+      return `<div class="member-row" style="background:${data.active?"rgba(39,174,96,0.04)":"rgba(231,76,60,0.04)"};border:1px solid ${data.active?"rgba(39,174,96,0.15)":"rgba(231,76,60,0.15)"}">
+        <div>
+          <span style="font-weight:700;font-size:14px">${data.active?"🟢":"🔴"} ${name}</span>
+          <span style="font-size:12px;color:#667788;margin-left:12px">Quizzes: ${cnt} | Avg: ${avg}</span>
+        </div>
+        <button class="btn btn-sm ${data.active?"btn-danger":"btn-success"}" onclick="toggleMember('${name}')">${data.active?"Revoke":"Restore"}</button>
+      </div>`;
+    }).join("")}`;
+
+  // Leaderboard
+  const weekData = {};
+  Object.entries(scores).forEach(([user, weeks]) => {
+    Object.entries(weeks).forEach(([wk, data]) => {
+      if (!weekData[wk]) weekData[wk] = [];
+      weekData[wk].push({ name: user, ...data });
+    });
+  });
+  document.getElementById("admin-leaderboard").innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;color:#FFD700">🏆 Leaderboard</h2>
+    ${Object.entries(weekData).sort(([a],[b])=>parseInt(a.slice(1))-parseInt(b.slice(1))).map(([wk, sc]) => `
+      <div style="margin-bottom:16px">
+        <h3 style="font-size:14px;color:#5b9bd5;margin-bottom:6px">Week ${wk.slice(1)}: ${Q[parseInt(wk.slice(1))-1]?.t}</h3>
+        ${sc.sort((a,b)=>b.s-a.s).map((s,i) => `
+          <div style="display:flex;justify-content:space-between;padding:4px 12px;font-size:13px;color:${s.s>=7?"#27AE60":"#E74C3C"}">
+            <span>${["🥇","🥈","🥉"][i]||"  "} ${s.name}</span>
+            <span style="font-weight:700">${s.s}/${s.t}</span>
+          </div>
+        `).join("")}
+      </div>
+    `).join("") || '<p style="color:#556677;font-size:14px">No results yet.</p>'}`;
+}
+
+function toggleWeek(w) {
+  const cfg = getConfig();
+  if (cfg.unlockedWeeks.includes(w)) cfg.unlockedWeeks = cfg.unlockedWeeks.filter(x=>x!==w);
+  else cfg.unlockedWeeks.push(w);
+  cfg.unlockedWeeks.sort((a,b)=>a-b);
+  saveConfig(cfg);
+  renderAdmin();
+}
+function unlockAll() { const c=getConfig(); c.unlockedWeeks=Array.from({length:27},(_,i)=>i+1); saveConfig(c); renderAdmin(); }
+function lockAll() { const c=getConfig(); c.unlockedWeeks=[1]; saveConfig(c); renderAdmin(); }
+function addMember() {
+  const name = document.getElementById("new-member").value.trim().toLowerCase();
+  if (!name) return;
+  const c = getConfig();
+  c.members[name] = { active: true, joined: new Date().toISOString().slice(0,10) };
+  saveConfig(c);
+  renderAdmin();
+}
+function toggleMember(name) {
+  const c = getConfig();
+  c.members[name].active = !c.members[name].active;
+  saveConfig(c);
+  renderAdmin();
+}
+
+// Auto-login check
+(function() {
+  const saved = localStorage.getItem("dbc_user");
+  if (saved) {
+    const cfg = getConfig();
+    if (cfg.members[saved] && cfg.members[saved].active) {
+      currentUser = saved;
+      renderHome();
+    }
+  }
+})();
+</script>
+</body>
+</html>
